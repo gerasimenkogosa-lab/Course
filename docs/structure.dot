@@ -1,0 +1,10 @@
+digraph Architecture {
+ graph [rankdir=LR,labelloc="t",label="Структура REST-проекта и потоки данных",fontsize=18];
+ node [shape=box,style="rounded",fontname="Arial",fontsize=10];
+ client [label="frontend/index.html\nПресеты и HTTP"]; server [label="main.cpp\nREST-сервер :8080"];
+ auth [label="Auth::auth()\nBearer / RBAC"]; routes [label="Individual::init_routes()\ntask.hpp"];
+ parse [label="TaskVariant::parse()\nvariant_mine.hpp"]; val [label="TaskVariant::validate()"];
+ math [label="dispersion::calculate()\ninclude/dispersion.hpp"]; ser [label="TaskVariant::to_json()"];
+ db [shape=cylinder,label="SQLite\nworks/users/sessions/logs"]; tests [label="run_variant_tests()\n20 проверок"];
+ client->server[label="HTTP/JSON"];server->auth;auth->routes[label="доступ разрешён"];routes->parse->val->math->ser->db;ser->client[label="JSON-ответ"];routes->tests[label="admin/owner"];
+}

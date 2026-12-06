@@ -1,0 +1,12 @@
+digraph VarianceModule {
+ graph [rankdir=TB,labelloc="t",label="Алгоритм анализа мер дисперсии — вариант 47",fontsize=18];
+ node [fontname="Arial",fontsize=11,shape=box,style="rounded"];
+ start [shape=ellipse,label="Начало"]; req [shape=parallelogram,label="Получить JSON-запрос"];
+ auth [shape=diamond,label="Токен действителен?"]; parse [label="parse(): извлечь массив и тип"];
+ pvalid [shape=diamond,label="JSON корректен?"]; validate [label="validate(): размер и диапазон данных"];
+ valid [shape=diamond,label="Данные корректны?"]; calc [label="calculate(): среднее, M2, min, max (Уэлфорд)"];
+ div [label="Дисперсия: M2/n или M2/(n−1)"]; out [label="Отклонение = √D; размах = max−min"];
+ save [label="Сохранить результат в SQLite"]; ok [shape=parallelogram,label="Ответ JSON HTTP 200"];
+ e401 [shape=parallelogram,label="HTTP 401"]; e400 [shape=parallelogram,label="HTTP 400 + ошибка"]; end [shape=ellipse,label="Конец"];
+ start->req->auth;auth->parse[label="Да"];auth->e401[label="Нет"];parse->pvalid;pvalid->validate[label="Да"];pvalid->e400[label="Нет"];validate->valid;valid->calc[label="Да"];valid->e400[label="Нет"];calc->div->out->save->ok->end;e401->end;e400->end;
+}

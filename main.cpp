@@ -36,6 +36,12 @@ int main() {
 
     // ---- 5. Единый формат ошибок ----
     svr.set_error_handler([](const httplib::Request& req, httplib::Response& res) {
+        // Не перезаписываем подробный JSON, сформированный обработчиком маршрута
+        // (например, описание ошибки валидации индивидуального модуля).
+        if (!res.body.empty()) {
+            res.set_header("Content-Type", "application/json");
+            return;
+        }
         JObj o;
         o.int_("status", res.status);
         o.str("error", "Request failed");
